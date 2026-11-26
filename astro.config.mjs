@@ -1,5 +1,10 @@
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel/serverless';
+import node from '@astrojs/node';
+
+// Vercel builds (VERCEL=1) keep the Vercel adapter; anywhere else (the Oracle VM's
+// Docker build) produces a standalone Node server: `node dist/server/entry.mjs`.
+const onVercel = Boolean(process.env.VERCEL);
 
 // https://astro.build/config
 export default defineConfig({
@@ -9,7 +14,7 @@ export default defineConfig({
   build: {
     format: 'directory'
   },
-  adapter: vercel({
+  adapter: onVercel ? vercel({
     analytics: true,
     maxDuration: 60,
     webAnalytics: {
@@ -17,7 +22,7 @@ export default defineConfig({
     },
     imageService: true,
     devImageService: 'sharp'
-  }),
+  }) : node({ mode: 'standalone' }),
   server: {
     port: 4321,
   },
